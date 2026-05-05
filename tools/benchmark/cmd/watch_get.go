@@ -47,9 +47,14 @@ func init() {
 	watchGetCmd.Flags().IntVar(&watchGetTotalWatchers, "watchers", 10000, "Total number of watchers")
 	watchGetCmd.Flags().IntVar(&watchGetTotalStreams, "streams", 1, "Total number of watcher streams")
 	watchGetCmd.Flags().IntVar(&watchEvents, "events", 8, "Number of events per watcher")
+	watchGetCmd.Flags().StringVar(&cpuProfPath, "cpuprofile", "", "the path of file for storing cpu profile result")
+	watchGetCmd.Flags().StringVar(&memProfPath, "memprofile", "", "the path of file for storing heap profile result")
 }
 
 func watchGetFunc(_ *cobra.Command, _ []string) {
+	defer startCPUProfile(cpuProfPath)()
+	defer writeMemProfile(memProfPath)
+
 	clients := mustCreateClients(totalClients, totalConns)
 	getClient := mustCreateClients(1, 1)
 

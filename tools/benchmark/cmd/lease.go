@@ -38,9 +38,14 @@ var leaseKeepaliveTotal int
 func init() {
 	RootCmd.AddCommand(leaseKeepaliveCmd)
 	leaseKeepaliveCmd.Flags().IntVar(&leaseKeepaliveTotal, "total", 10000, "Total number of lease keepalive requests")
+	leaseKeepaliveCmd.Flags().StringVar(&cpuProfPath, "cpuprofile", "", "the path of file for storing cpu profile result")
+	leaseKeepaliveCmd.Flags().StringVar(&memProfPath, "memprofile", "", "the path of file for storing heap profile result")
 }
 
 func leaseKeepaliveFunc(_ *cobra.Command, _ []string) {
+	defer startCPUProfile(cpuProfPath)()
+	defer writeMemProfile(memProfPath)
+
 	requests := make(chan struct{})
 	clients := mustCreateClients(totalClients, totalConns)
 

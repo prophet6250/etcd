@@ -19,6 +19,7 @@ import (
 	"crypto/rand"
 	"fmt"
 	"os"
+	"runtime/pprof"
 	"strings"
 
 	"github.com/bgentry/speakeasy"
@@ -177,4 +178,41 @@ func newWeightedReport() report.Report {
 		return report.NewReportSample(p)
 	}
 	return report.NewWeightedReport(report.NewReport(p), p)
+}
+
+func startCPUProfile(path string) func() {
+	if path == "" {
+		return func() {}
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Failed to create a file for storing cpu profile result: ", err)
+		os.Exit(1)
+	}
+	err = pprof.StartCPUProfile(f)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Failed to start cpu profile: ", err)
+		f.Close()
+		os.Exit(1)
+	}
+	return func() {
+		pprof.StopCPUProfile()
+		f.Close()
+	}
+}
+
+func writeMemProfile(path string) {
+	if path == "" {
+		return
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Failed to create a file for storing heap profile result: ", err)
+		os.Exit(1)
+	}
+	defer f.Close()
+	err = pprof.WriteHeapProfile(f)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Failed to write heap profile result: ", err)
+	}
 }

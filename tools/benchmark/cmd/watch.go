@@ -86,9 +86,14 @@ func init() {
 	watchCmd.Flags().IntVar(&watchKeySize, "key-size", 32, "Key size of watch request")
 	watchCmd.Flags().IntVar(&watchKeySpaceSize, "key-space-size", 1, "Maximum possible keys")
 	watchCmd.Flags().BoolVar(&watchSeqKeys, "sequential-keys", false, "Use sequential keys")
+	watchCmd.Flags().StringVar(&cpuProfPath, "cpuprofile", "", "the path of file for storing cpu profile result")
+	watchCmd.Flags().StringVar(&memProfPath, "memprofile", "", "the path of file for storing heap profile result")
 }
 
 func watchFunc(_ *cobra.Command, _ []string) {
+	defer startCPUProfile(cpuProfPath)()
+	defer writeMemProfile(memProfPath)
+
 	if watchKeySpaceSize <= 0 {
 		fmt.Fprintf(os.Stderr, "expected positive --key-space-size, got (%v)", watchKeySpaceSize)
 		os.Exit(1)

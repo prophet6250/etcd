@@ -58,9 +58,14 @@ func init() {
 	watchLatencyCmd.Flags().IntVar(&watchLPutRate, "put-rate", 100, "Number of keys to put per second")
 	watchLatencyCmd.Flags().IntVar(&watchLKeySize, "key-size", 32, "Key size of watch response")
 	watchLatencyCmd.Flags().IntVar(&watchLValueSize, "val-size", 32, "Value size of watch response")
+	watchLatencyCmd.Flags().StringVar(&cpuProfPath, "cpuprofile", "", "the path of file for storing cpu profile result")
+	watchLatencyCmd.Flags().StringVar(&memProfPath, "memprofile", "", "the path of file for storing heap profile result")
 }
 
 func watchLatencyFunc(_ *cobra.Command, _ []string) {
+	defer startCPUProfile(cpuProfPath)()
+	defer writeMemProfile(memProfPath)
+
 	key := string(mustRandBytes(watchLKeySize))
 	value := string(mustRandBytes(watchLValueSize))
 	wchs := setupWatchChannels(key)

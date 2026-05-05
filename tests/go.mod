@@ -1,8 +1,8 @@
 module go.etcd.io/etcd/tests/v3
 
-go 1.24
+go 1.26
 
-toolchain go1.24.7
+toolchain go1.26.2
 
 replace (
 	go.etcd.io/etcd/api/v3 => ../api
